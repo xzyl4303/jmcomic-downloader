@@ -9,10 +9,12 @@ import UncompletedProgresses from './components/UncompletedProgresses.vue'
 import CompletedProgresses from './components/CompletedProgresses.vue'
 import { ProgressData } from '../../types.ts'
 import ExportProgresses from './components/ExportProgresses.vue'
+import { useLocalFavorites } from '../../useLocalFavorites.ts'
 
 export type ProgressesPaneTabName = 'uncompleted' | 'completed' | 'export'
 
 const store = useStore()
+const { loadLocalFavoriteComics } = useLocalFavorites()
 
 const settingsDialogShowing = ref<boolean>(false)
 
@@ -57,6 +59,7 @@ onMounted(async () => {
         await syncComicInSearch(progressData)
         await syncComicInFavorite(progressData)
         await syncComicInWeekly(progressData)
+        await loadLocalFavoriteComics()
       }
 
       progressData.percentage = (downloadedImgCount / totalImgCount) * 100
@@ -169,9 +172,9 @@ async function selectDownloadDir() {
 </script>
 
 <template>
-  <div v-if="store.config !== undefined" class="flex flex-col flex-1 overflow-auto">
-    <div class="flex gap-1 box-border px-2 pt-2.5">
-      <n-input-group class="">
+  <div v-if="store.config !== undefined" class="h-full min-h-0 flex flex-col overflow-hidden">
+    <div class="progress-toolbar flex flex-shrink-0 gap-1 border-b border-gray-2 box-border p-3">
+      <n-input-group class="min-w-0 flex-1">
         <n-input-group-label size="small">下载目录</n-input-group-label>
         <n-input v-model:value="store.config.downloadDir" size="small" readonly @click="selectDownloadDir" />
         <n-button class="w-10" size="small" @click="showDownloadDirInFileManager">
@@ -191,7 +194,11 @@ async function selectDownloadDir() {
         配置
       </n-button>
     </div>
-    <n-tabs class="h-full overflow-auto" v-model:value="store.progressesPaneTabName" type="line" size="small">
+    <n-tabs
+      class="progress-tabs min-h-0 flex-1 overflow-hidden"
+      v-model:value="store.progressesPaneTabName"
+      type="line"
+      size="small">
       <n-tab-pane class="h-full p-0! overflow-auto" name="uncompleted" tab="未完成">
         <UncompletedProgresses />
       </n-tab-pane>
@@ -209,3 +216,23 @@ async function selectDownloadDir() {
     <SettingsDialog v-model:showing="settingsDialogShowing" />
   </div>
 </template>
+
+<style scoped>
+:deep(.progress-tabs .n-tabs-nav) {
+  @apply px-3;
+}
+
+:deep(.progress-tabs .n-tabs-pane-wrapper) {
+  @apply min-h-0 flex-1 overflow-hidden;
+}
+
+@media (max-width: 720px) {
+  .progress-toolbar {
+    @apply flex-wrap p-2;
+  }
+
+  .progress-toolbar :deep(.n-input-group) {
+    flex-basis: 100%;
+  }
+}
+</style>

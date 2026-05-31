@@ -12,6 +12,36 @@ dist
 dist-ssr
 *.local
 
+# Secrets and local runtime data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local downloads, exports, and generated artifacts
+Download/
+Downloads/
+downloads/
+漫画下载/
+export/
+exports/
+*.cbz
+*.pdf
+*.zip
+*.7z
+*.rar
+*.exe
+*.msi
+
+# Local test/browser artifacts
+.playwright-cli/
+playwright-report/
+test-results/
+*.png.tmp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

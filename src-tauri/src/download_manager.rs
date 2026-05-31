@@ -814,7 +814,7 @@ impl DownloadImgTask {
     }
 }
 
-fn calculate_block_num(scramble_id: i64, id: i64, filename: &str) -> u32 {
+pub(crate) fn calculate_block_num(scramble_id: i64, id: i64, filename: &str) -> u32 {
     if id < scramble_id {
         0
     } else if id < 268_850 {
@@ -837,17 +837,29 @@ async fn save_img(
     src_img_data: Bytes,
     src_format: ImageFormat,
 ) -> anyhow::Result<()> {
-    // TODO: 如果src_format是WebP，download_format也是WebP，且block_num为0，也可以直接保存
+    let (dst_img_data, _) =
+        process_img_data(download_format, block_num, src_img_data, src_format).await?;
+
+    std::fs::write(save_path, dst_img_data)
+        .context(format!("保存图片`{}`失败", save_path.display()))?;
+
+    Ok(())
+}
+
+pub(crate) async fn process_img_data(
+    download_format: DownloadFormat,
+    block_num: u32,
+    src_img_data: Bytes,
+    src_format: ImageFormat,
+) -> anyhow::Result<(Vec<u8>, ImageFormat)> {
+    // TODO: 如果src_format是WebP，download_format也是WebP，且block_num为0，也可以直接返回
     if src_format == ImageFormat::Gif {
-        // 如果是GIF格式，直接保存
-        std::fs::write(save_path, src_img_data)
-            .context(format!("保存图片`{}`失败", save_path.display()))?;
-        return Ok(());
+        // 如果是GIF格式，直接返回
+        return Ok((src_img_data.to_vec(), ImageFormat::Gif));
     }
 
     // 图像处理的闭包
-    let save_path = save_path.to_path_buf();
-    let process_img = move || -> anyhow::Result<()> {
+    let process_img = move || -> anyhow::Result<(Vec<u8>, ImageFormat)> {
         let mut src_img = image::load_from_memory(&src_img_data)
             .context("解码图片失败")?
             .to_rgb8();
@@ -860,9 +872,10 @@ async fn save_img(
         };
         // 用来存图片编码后的数据
         let mut dst_img_data = Vec::new();
-        match download_format {
+        let dst_format = match download_format {
             DownloadFormat::Jpeg => {
                 dst_img.write_to(&mut Cursor::new(&mut dst_img_data), ImageFormat::Jpeg)?;
+                ImageFormat::Jpeg
             }
             DownloadFormat::Png => {
                 let encoder = PngEncoder::new_with_quality(
@@ -871,18 +884,19 @@ async fn save_img(
                     png::FilterType::default(),
                 );
                 dst_img.write_with_encoder(encoder)?;
+                ImageFormat::Png
             }
             DownloadFormat::Webp => {
                 dst_img.write_to(&mut Cursor::new(&mut dst_img_data), ImageFormat::WebP)?;
+                ImageFormat::WebP
             }
-        }
-        // 保存编码后的图片数据
-        std::fs::write(&save_path, dst_img_data)
-            .context(format!("保存图片`{}`失败", save_path.display()))?;
-        Ok(())
+        };
+
+        Ok((dst_img_data, dst_format))
     };
     // 因为图像处理是CPU密集型操作，所以使用rayon并发处理
-    let (sender, receiver) = tokio::sync::oneshot::channel::<anyhow::Result<()>>();
+    let (sender, receiver) =
+        tokio::sync::oneshot::channel::<anyhow::Result<(Vec<u8>, ImageFormat)>>();
     rayon::spawn(move || {
         let _ = sender.send(process_img());
     });

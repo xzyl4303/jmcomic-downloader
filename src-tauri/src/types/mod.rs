@@ -1,22 +1,28 @@
+mod category_time_range;
 mod chapter_info;
+mod chapter_preview;
 mod comic;
 mod comic_info;
 mod download_format;
 mod favorite_sort;
 mod get_favorite_result;
 mod get_weekly_result;
+mod local_favorite;
 mod log_level;
 mod proxy_mode;
 mod search_result;
 mod search_sort;
 
+pub use category_time_range::*;
 pub use chapter_info::*;
+pub use chapter_preview::*;
 pub use comic::*;
 pub use comic_info::*;
 pub use download_format::*;
 pub use favorite_sort::*;
 pub use get_favorite_result::*;
 pub use get_weekly_result::*;
+pub use local_favorite::*;
 pub use log_level::*;
 pub use proxy_mode::*;
 pub use search_result::*;

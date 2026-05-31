@@ -25,7 +25,7 @@ use crate::responses::{
     GetWeeklyInfoRespData, GetWeeklyRespData, JmResp, RedirectRespData, SearchResp, SearchRespData,
     ToggleFavoriteRespData,
 };
-use crate::types::{FavoriteSort, ProxyMode, SearchSort};
+use crate::types::{CategoryTimeRange, FavoriteSort, ProxyMode, SearchSort};
 use crate::utils;
 
 const APP_TOKEN_SECRET: &str = "18comicAPP";
@@ -38,6 +38,7 @@ enum ApiPath {
     Login,
     GetUserProfile,
     Search,
+    CategoriesFilter,
     GetComic,
     GetChapter,
     GetScrambleId,
@@ -53,6 +54,7 @@ impl ApiPath {
             // 如果AVS无效或过期，就走正常的登录流程
             ApiPath::Login | ApiPath::GetUserProfile => "/login",
             ApiPath::Search => "/search",
+            ApiPath::CategoriesFilter => "/categories/filter",
             ApiPath::GetComic => "/album",
             ApiPath::GetChapter => "/chapter",
             ApiPath::GetScrambleId => "/chapter_view_template",
@@ -288,6 +290,91 @@ impl JmClient {
         ))
     }
 
+    pub async fn search_tag(
+        &self,
+        tag: &str,
+        page: i64,
+        sort: SearchSort,
+        time_range: CategoryTimeRange,
+    ) -> anyhow::Result<SearchRespData> {
+        let query = json!({
+            "main_tag": 3,
+            "search_query": tag,
+            "page": page,
+            "o": sort.as_str(),
+            "t": time_range.search_param(),
+        });
+        let ts = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+        let http_resp = self.jm_get(ApiPath::Search, Some(query), ts).await?;
+        let status = http_resp.status();
+        let body = http_resp.text().await?;
+        if status != reqwest::StatusCode::OK {
+            return Err(anyhow!("标签浏览失败，预料之外的状态码({status}): {body}"));
+        }
+
+        let jm_resp = serde_json::from_str::<JmResp>(&body)
+            .context(format!("将body解析为JmResp失败: {body}"))?;
+        if jm_resp.code != 200 {
+            return Err(anyhow!("标签浏览失败，预料之外的code: {jm_resp:?}"));
+        }
+
+        let data = jm_resp
+            .data
+            .as_str()
+            .context(format!("标签浏览失败，data字段不是字符串: {jm_resp:?}"))?;
+        let data = decrypt_data(ts, data)?;
+
+        if serde_json::from_str::<RedirectRespData>(&data).is_ok() {
+            return Err(anyhow!("标签浏览返回了单本漫画跳转结果"));
+        }
+
+        serde_json::from_str::<SearchRespData>(&data).context(format!(
+            "将解密后的data字段解析为SearchRespData失败: {data}"
+        ))
+    }
+
+    pub async fn categories_filter(
+        &self,
+        category: &str,
+        page: i64,
+        sort: SearchSort,
+        time_range: CategoryTimeRange,
+    ) -> anyhow::Result<SearchRespData> {
+        let mut order_by = sort.as_str().to_string();
+        order_by.push_str(time_range.suffix());
+
+        let query = json!({
+            "page": page,
+            "order": "",
+            "c": category,
+            "o": order_by,
+        });
+        let ts = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+        let http_resp = self
+            .jm_get(ApiPath::CategoriesFilter, Some(query), ts)
+            .await?;
+        let status = http_resp.status();
+        let body = http_resp.text().await?;
+        if status != reqwest::StatusCode::OK {
+            return Err(anyhow!("分类浏览失败，预料之外的状态码({status}): {body}"));
+        }
+
+        let jm_resp = serde_json::from_str::<JmResp>(&body)
+            .context(format!("将body解析为JmResp失败: {body}"))?;
+        if jm_resp.code != 200 {
+            return Err(anyhow!("分类浏览失败，预料之外的code: {jm_resp:?}"));
+        }
+
+        let data = jm_resp
+            .data
+            .as_str()
+            .context(format!("分类浏览失败，data字段不是字符串: {jm_resp:?}"))?;
+        let data = decrypt_data(ts, data)?;
+        serde_json::from_str::<SearchRespData>(&data).context(format!(
+            "将解密后的data字段解析为SearchRespData失败: {data}"
+        ))
+    }
+
     pub async fn get_comic(&self, aid: i64) -> anyhow::Result<GetComicRespData> {
         let ts = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
         let query = json!({"id": aid,});
@@ -306,11 +393,16 @@ impl JmClient {
         if jm_resp.code != 200 {
             return Err(anyhow!("获取漫画失败，预料之外的code: {jm_resp:?}"));
         }
-        // 检查JmResp的data字段
-        let data = jm_resp
-            .data
-            .as_str()
-            .context(format!("获取漫画失败，data字段不是字符串: {jm_resp:?}"))?;
+        // 检查JmResp的data字段。JM 对不存在或不可访问的漫画有时会返回 data: []。
+        let Some(data) = jm_resp.data.as_str() else {
+            if jm_resp.data.as_array().is_some_and(std::vec::Vec::is_empty) {
+                return Err(anyhow!(
+                    "漫画ID `{aid}` 不存在、已被移除，或当前账号无权访问；JM接口返回空数据"
+                ));
+            }
+
+            return Err(anyhow!("获取漫画失败，data字段不是字符串: {jm_resp:?}"));
+        };
         // 解密data字段
         let data = decrypt_data(ts, data)?;
         // 尝试将解密后的data字段解析为GetComicRespData

@@ -3,334 +3,572 @@
 
 /** user-defined commands **/
 
-
 export const commands = {
-async greet(name: string) : Promise<string> {
-    return await TAURI_INVOKE("greet", { name });
-},
-async getConfig() : Promise<Config> {
-    return await TAURI_INVOKE("get_config");
-},
-async saveConfig(config: Config) : Promise<Result<null, CommandError>> {
+  async greet(name: string): Promise<string> {
+    return await TAURI_INVOKE('greet', { name })
+  },
+  async getConfig(): Promise<Config> {
+    return await TAURI_INVOKE('get_config')
+  },
+  async saveConfig(config: Config): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("save_config", { config }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async login(username: string, password: string) : Promise<Result<GetUserProfileRespData, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('save_config', { config }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async login(username: string, password: string): Promise<Result<GetUserProfileRespData, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("login", { username, password }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async search(keyword: string, page: number, sort: SearchSort) : Promise<Result<SearchResultVariant, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('login', { username, password }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async search(keyword: string, page: number, sort: SearchSort): Promise<Result<SearchResultVariant, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("search", { keyword, page, sort }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getComic(aid: number) : Promise<Result<Comic, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('search', { keyword, page, sort }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getCategoryComics(
+    category: string,
+    page: number,
+    sort: SearchSort,
+    timeRange: CategoryTimeRange,
+  ): Promise<Result<SearchResult, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_comic", { aid }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getFavoriteFolder(folderId: number, page: number, sort: FavoriteSort) : Promise<Result<GetFavoriteResult, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_category_comics', { category, page, sort, timeRange }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getTagComics(
+    tag: string,
+    page: number,
+    sort: SearchSort,
+    timeRange: CategoryTimeRange,
+  ): Promise<Result<SearchResult, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_favorite_folder", { folderId, page, sort }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getWeeklyInfo() : Promise<Result<GetWeeklyInfoRespData, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_tag_comics', { tag, page, sort, timeRange }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getComic(aid: number): Promise<Result<Comic, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_weekly_info") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getWeekly(categoryId: string, typeId: string) : Promise<Result<GetWeeklyResult, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_comic', { aid }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getChapterPreviewManifest(
+    comic: Comic,
+    chapterId: number,
+  ): Promise<Result<ChapterPreviewManifest, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_weekly", { categoryId, typeId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getUserProfile() : Promise<Result<GetUserProfileRespData, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_chapter_preview_manifest', { comic, chapterId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async loadChapterPreviewImage(imageRef: ChapterPreviewImageRef): Promise<Result<PreviewImageData, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_user_profile") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async createDownloadTask(comic: Comic, chapterId: number) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('load_chapter_preview_image', { imageRef }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getLocalFavoriteComics(): Promise<Result<LocalFavoriteComic[], CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("create_download_task", { comic, chapterId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async pauseDownloadTask(chapterId: number) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_local_favorite_comics') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async addLocalFavoriteComic(comic: LocalFavoriteComic): Promise<Result<LocalFavoriteComic[], CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("pause_download_task", { chapterId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async resumeDownloadTask(chapterId: number) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('add_local_favorite_comic', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async removeLocalFavoriteComic(comicId: number): Promise<Result<LocalFavoriteComic[], CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("resume_download_task", { chapterId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async cancelDownloadTask(chapterId: number) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('remove_local_favorite_comic', { comicId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getFavoriteFolder(
+    folderId: number,
+    page: number,
+    sort: FavoriteSort,
+  ): Promise<Result<GetFavoriteResult, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("cancel_download_task", { chapterId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async downloadComic(aid: number) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_favorite_folder', { folderId, page, sort }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getWeeklyInfo(): Promise<Result<GetWeeklyInfoRespData, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("download_comic", { aid }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async downloadAllFavorites() : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_weekly_info') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getWeekly(categoryId: string, typeId: string): Promise<Result<GetWeeklyResult, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("download_all_favorites") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async updateDownloadedComics() : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_weekly', { categoryId, typeId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getUserProfile(): Promise<Result<GetUserProfileRespData, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("update_downloaded_comics") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async showPathInFileManager(path: string) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('get_user_profile') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async createDownloadTask(comic: Comic, chapterId: number): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("show_path_in_file_manager", { path }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async syncFavoriteFolder() : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('create_download_task', { comic, chapterId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async pauseDownloadTask(chapterId: number): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("sync_favorite_folder") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getDownloadedComics() : Promise<Comic[]> {
-    return await TAURI_INVOKE("get_downloaded_comics");
-},
-async exportCbz(comic: Comic) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('pause_download_task', { chapterId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async resumeDownloadTask(chapterId: number): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("export_cbz", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async exportPdf(comic: Comic) : Promise<Result<null, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('resume_download_task', { chapterId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async cancelDownloadTask(chapterId: number): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("export_pdf", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getLogsDirSize() : Promise<Result<number, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('cancel_download_task', { chapterId }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async downloadComic(aid: number): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_logs_dir_size") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getSyncedComic(comic: Comic) : Promise<Result<Comic, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('download_comic', { aid }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async downloadAllFavorites(): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_synced_comic", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getSyncedComicInFavorite(comic: ComicInFavorite) : Promise<Result<ComicInFavorite, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('download_all_favorites') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async updateDownloadedComics(): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_synced_comic_in_favorite", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getSyncedComicInSearch(comic: ComicInSearch) : Promise<Result<ComicInSearch, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('update_downloaded_comics') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async showPathInFileManager(path: string): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_synced_comic_in_search", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-async getSyncedComicInWeekly(comic: ComicInWeekly) : Promise<Result<ComicInWeekly, CommandError>> {
+      return { status: 'ok', data: await TAURI_INVOKE('show_path_in_file_manager', { path }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async syncFavoriteFolder(): Promise<Result<null, CommandError>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("get_synced_comic_in_weekly", { comic }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-}
+      return { status: 'ok', data: await TAURI_INVOKE('sync_favorite_folder') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getDownloadedComics(): Promise<Comic[]> {
+    return await TAURI_INVOKE('get_downloaded_comics')
+  },
+  async exportCbz(comic: Comic): Promise<Result<null, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('export_cbz', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async exportPdf(comic: Comic): Promise<Result<null, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('export_pdf', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getLogsDirSize(): Promise<Result<number, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_logs_dir_size') }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getSyncedComic(comic: Comic): Promise<Result<Comic, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_synced_comic', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getSyncedComicInFavorite(comic: ComicInFavorite): Promise<Result<ComicInFavorite, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_synced_comic_in_favorite', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getSyncedComicInSearch(comic: ComicInSearch): Promise<Result<ComicInSearch, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_synced_comic_in_search', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
+  async getSyncedComicInWeekly(comic: ComicInWeekly): Promise<Result<ComicInWeekly, CommandError>> {
+    try {
+      return { status: 'ok', data: await TAURI_INVOKE('get_synced_comic_in_weekly', { comic }) }
+    } catch (e) {
+      if (e instanceof Error) throw e
+      else return { status: 'error', error: e as any }
+    }
+  },
 }
 
 /** user-defined events **/
 
-
 export const events = __makeEvents__<{
-downloadAllFavoritesEvent: DownloadAllFavoritesEvent,
-downloadSleepingEvent: DownloadSleepingEvent,
-downloadSpeedEvent: DownloadSpeedEvent,
-downloadTaskEvent: DownloadTaskEvent,
-exportCbzEvent: ExportCbzEvent,
-exportPdfEvent: ExportPdfEvent,
-logEvent: LogEvent,
-updateDownloadedComicsEvent: UpdateDownloadedComicsEvent
+  downloadAllFavoritesEvent: DownloadAllFavoritesEvent
+  downloadSleepingEvent: DownloadSleepingEvent
+  downloadSpeedEvent: DownloadSpeedEvent
+  downloadTaskEvent: DownloadTaskEvent
+  exportCbzEvent: ExportCbzEvent
+  exportPdfEvent: ExportPdfEvent
+  logEvent: LogEvent
+  updateDownloadedComicsEvent: UpdateDownloadedComicsEvent
 }>({
-downloadAllFavoritesEvent: "download-all-favorites-event",
-downloadSleepingEvent: "download-sleeping-event",
-downloadSpeedEvent: "download-speed-event",
-downloadTaskEvent: "download-task-event",
-exportCbzEvent: "export-cbz-event",
-exportPdfEvent: "export-pdf-event",
-logEvent: "log-event",
-updateDownloadedComicsEvent: "update-downloaded-comics-event"
+  downloadAllFavoritesEvent: 'download-all-favorites-event',
+  downloadSleepingEvent: 'download-sleeping-event',
+  downloadSpeedEvent: 'download-speed-event',
+  downloadTaskEvent: 'download-task-event',
+  exportCbzEvent: 'export-cbz-event',
+  exportPdfEvent: 'export-pdf-event',
+  logEvent: 'log-event',
+  updateDownloadedComicsEvent: 'update-downloaded-comics-event',
 })
 
 /** user-defined constants **/
 
-
-
 /** user-defined types **/
 
-export type ApiDomainMode = "Domain1" | "Domain2" | "Domain3" | "Domain4" | "Domain5" | "Custom"
+export type ApiDomainMode = 'Domain1' | 'Domain2' | 'Domain3' | 'Domain4' | 'Domain5' | 'Custom'
 export type Category = { id: string | null; title: string | null }
 export type CategoryInWeeklyInfo = { id: string; title: string; time: string }
 export type CategoryRespData = { id: string | null; title: string | null }
 export type CategorySub = { id: string | null; title: string | null }
 export type CategorySubRespData = { id: string | null; title: string | null }
-export type ChapterInfo = { chapterId: number; chapterTitle: string; order: number; isDownloaded?: boolean | null; chapterDownloadDir?: string | null }
-export type Comic = { id: number; name: string; addtime: string; description: string; total_views: string; likes: string; chapterInfos: ChapterInfo[]; series_id: string; comment_total: string; author: string[]; tags: string[]; works: string[]; actors: string[]; related_list: RelatedListRespData[]; liked: boolean; is_favorite: boolean; is_aids: boolean; isDownloaded?: boolean | null; comicDownloadDir?: string | null }
-export type ComicInFavorite = { id: number; author: string; description: string | null; name: string; latestEp: string | null; latestEpAid: string | null; image: string; category: CategoryRespData; categorySub: CategorySubRespData; isDownloaded: boolean; comicDownloadDir: string }
-export type ComicInSearch = { id: number; author: string; name: string; image: string; category: CategoryRespData; categorySub: CategorySubRespData; liked: boolean; isFavorite: boolean; updateAt: number; isDownloaded: boolean; comicDownloadDir: string }
-export type ComicInWeekly = { id: number; author: string; description: string; name: string; image: string; category: Category; category_sub: CategorySub; liked: boolean; is_favorite: boolean; update_at: number; is_downloaded: boolean; comic_download_dir: string }
+export type CategoryTimeRange = 'All' | 'Today' | 'Week' | 'Month'
+export type ChapterInfo = {
+  chapterId: number
+  chapterTitle: string
+  order: number
+  isDownloaded?: boolean | null
+  chapterDownloadDir?: string | null
+}
+export type ChapterPreviewImageRef =
+  | { source: 'local'; path: string }
+  | { source: 'online'; url: string; blockNum: number }
+export type ChapterPreviewManifest = {
+  comicId: number
+  comicTitle: string
+  chapterId: number
+  chapterTitle: string
+  imageRefs: ChapterPreviewImageRef[]
+}
+export type Comic = {
+  id: number
+  name: string
+  addtime: string
+  description: string
+  total_views: string
+  likes: string
+  chapterInfos: ChapterInfo[]
+  series_id: string
+  comment_total: string
+  author: string[]
+  tags: string[]
+  works: string[]
+  actors: string[]
+  related_list: RelatedListRespData[]
+  liked: boolean
+  is_favorite: boolean
+  is_aids: boolean
+  isDownloaded?: boolean | null
+  comicDownloadDir?: string | null
+}
+export type ComicInFavorite = {
+  id: number
+  author: string
+  description: string | null
+  name: string
+  latestEp: string | null
+  latestEpAid: string | null
+  image: string
+  category: CategoryRespData
+  categorySub: CategorySubRespData
+  isDownloaded: boolean
+  comicDownloadDir: string
+}
+export type ComicInSearch = {
+  id: number
+  author: string
+  name: string
+  image: string
+  category: CategoryRespData
+  categorySub: CategorySubRespData
+  liked: boolean
+  isFavorite: boolean
+  updateAt: number
+  isDownloaded: boolean
+  comicDownloadDir: string
+}
+export type ComicInWeekly = {
+  id: number
+  author: string
+  description: string
+  name: string
+  image: string
+  category: Category
+  category_sub: CategorySub
+  liked: boolean
+  is_favorite: boolean
+  update_at: number
+  is_downloaded: boolean
+  comic_download_dir: string
+}
 export type CommandError = { err_title: string; err_message: string }
-export type Config = { username: string; password: string; downloadDir: string; exportDir: string; downloadFormat: DownloadFormat; dirFmt: string; proxyMode: ProxyMode; proxyHost: string; proxyPort: number; enableFileLogger: boolean; chapterConcurrency: number; chapterDownloadIntervalSec: number; imgConcurrency: number; imgDownloadIntervalSec: number; downloadAllFavoritesIntervalSec: number; updateDownloadedComicsIntervalSec: number; apiDomainMode: ApiDomainMode; customApiDomain: string; shouldDownloadCover: boolean }
-export type DownloadAllFavoritesEvent = { event: "GetFavoritesStart" } | { event: "GetComicsProgress"; data: { current: number; total: number } } | { event: "StartCreateDownloadTasks"; data: { comicId: number; comicTitle: string; current: number; total: number } } | { event: "CreatingDownloadTask"; data: { comicId: number; current: number } } | { event: "EndCreateDownloadTasks"; data: { comicId: number } } | { event: "GetComicsEnd" }
-export type DownloadFormat = "Jpeg" | "Png" | "Webp"
+export type Config = {
+  username: string
+  password: string
+  downloadDir: string
+  exportDir: string
+  downloadFormat: DownloadFormat
+  dirFmt: string
+  proxyMode: ProxyMode
+  proxyHost: string
+  proxyPort: number
+  enableFileLogger: boolean
+  chapterConcurrency: number
+  chapterDownloadIntervalSec: number
+  imgConcurrency: number
+  imgDownloadIntervalSec: number
+  downloadAllFavoritesIntervalSec: number
+  updateDownloadedComicsIntervalSec: number
+  apiDomainMode: ApiDomainMode
+  customApiDomain: string
+  shouldDownloadCover: boolean
+}
+export type DownloadAllFavoritesEvent =
+  | { event: 'GetFavoritesStart' }
+  | { event: 'GetComicsProgress'; data: { current: number; total: number } }
+  | { event: 'StartCreateDownloadTasks'; data: { comicId: number; comicTitle: string; current: number; total: number } }
+  | { event: 'CreatingDownloadTask'; data: { comicId: number; current: number } }
+  | { event: 'EndCreateDownloadTasks'; data: { comicId: number } }
+  | { event: 'GetComicsEnd' }
+export type DownloadFormat = 'Jpeg' | 'Png' | 'Webp'
 export type DownloadSleepingEvent = { id: number; remainingSec: number }
 export type DownloadSpeedEvent = { speed: string }
-export type DownloadTaskEvent = { event: "Create"; data: { state: DownloadTaskState; comic: Comic; chapterInfo: ChapterInfo; downloadedImgCount: number; totalImgCount: number } } | { event: "Update"; data: { chapterId: number; state: DownloadTaskState; downloadedImgCount: number; totalImgCount: number } }
-export type DownloadTaskState = "Pending" | "Downloading" | "Paused" | "Cancelled" | "Completed" | "Failed"
-export type ExportCbzEvent = { event: "Start"; data: { uuid: string; comicTitle: string; total: number } } | { event: "Progress"; data: { uuid: string; current: number } } | { event: "Error"; data: { uuid: string } } | { event: "End"; data: { uuid: string; chapterExportDir: string } }
-export type ExportPdfEvent = { event: "CreateStart"; data: { uuid: string; comicTitle: string; total: number } } | { event: "CreateProgress"; data: { uuid: string; current: number } } | { event: "CreateError"; data: { uuid: string } } | { event: "CreateEnd"; data: { uuid: string; chapterExportDir: string } } | { event: "MergeStart"; data: { uuid: string; comicTitle: string } } | { event: "MergeError"; data: { uuid: string } } | { event: "MergeEnd"; data: { uuid: string; chapterExportDir: string } }
+export type DownloadTaskEvent =
+  | {
+      event: 'Create'
+      data: {
+        state: DownloadTaskState
+        comic: Comic
+        chapterInfo: ChapterInfo
+        downloadedImgCount: number
+        totalImgCount: number
+      }
+    }
+  | {
+      event: 'Update'
+      data: { chapterId: number; state: DownloadTaskState; downloadedImgCount: number; totalImgCount: number }
+    }
+export type DownloadTaskState = 'Pending' | 'Downloading' | 'Paused' | 'Cancelled' | 'Completed' | 'Failed'
+export type ExportCbzEvent =
+  | { event: 'Start'; data: { uuid: string; comicTitle: string; total: number } }
+  | { event: 'Progress'; data: { uuid: string; current: number } }
+  | { event: 'Error'; data: { uuid: string } }
+  | { event: 'End'; data: { uuid: string; chapterExportDir: string } }
+export type ExportPdfEvent =
+  | { event: 'CreateStart'; data: { uuid: string; comicTitle: string; total: number } }
+  | { event: 'CreateProgress'; data: { uuid: string; current: number } }
+  | { event: 'CreateError'; data: { uuid: string } }
+  | { event: 'CreateEnd'; data: { uuid: string; chapterExportDir: string } }
+  | { event: 'MergeStart'; data: { uuid: string; comicTitle: string } }
+  | { event: 'MergeError'; data: { uuid: string } }
+  | { event: 'MergeEnd'; data: { uuid: string; chapterExportDir: string } }
 export type FavoriteFolderRespData = { FID: string; UID: string; name: string }
-export type FavoriteSort = "FavoriteTime" | "UpdateTime"
-export type GetFavoriteResult = { list: ComicInFavorite[]; folderList: FavoriteFolderRespData[]; total: number; count: number }
-export type GetUserProfileRespData = { uid: string; username: string; email: string; emailverified: string; photo: string; fname: string; gender: string; message: string | null; coin: number; album_favorites: number; s: string; level_name: string; level: number; nextLevelExp: number; exp: string; expPercent: number; album_favorites_max: number; ad_free: boolean; charge: string; jar: string; invitation_qrcode: string; invitation_url: string; invited_cnt: string }
+export type FavoriteSort = 'FavoriteTime' | 'UpdateTime'
+export type GetFavoriteResult = {
+  list: ComicInFavorite[]
+  folderList: FavoriteFolderRespData[]
+  total: number
+  count: number
+}
+export type GetUserProfileRespData = {
+  uid: string
+  username: string
+  email: string
+  emailverified: string
+  photo: string
+  fname: string
+  gender: string
+  message: string | null
+  coin: number
+  album_favorites: number
+  s: string
+  level_name: string
+  level: number
+  nextLevelExp: number
+  exp: string
+  expPercent: number
+  album_favorites_max: number
+  ad_free: boolean
+  charge: string
+  jar: string
+  invitation_qrcode: string
+  invitation_url: string
+  invited_cnt: string
+}
 export type GetWeeklyInfoRespData = { categories: CategoryInWeeklyInfo[]; type: WeeklyType[] }
 export type GetWeeklyResult = { total: number; list: ComicInWeekly[] }
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key in string]: JsonValue }
-export type LogEvent = { timestamp: string; level: LogLevel; fields: { [key in string]: JsonValue }; target: string; filename: string; line_number: number }
-export type LogLevel = "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR"
-export type ProxyMode = "System" | "NoProxy" | "Custom"
+export type LocalFavoriteComic = {
+  id: number
+  name: string
+  author: string
+  categoryTitle: string
+  categorySubTitle: string
+  description: string | null
+  image: string
+  isDownloaded: boolean
+  comicDownloadDir: string | null
+  addedAt: number
+}
+export type LogEvent = {
+  timestamp: string
+  level: LogLevel
+  fields: { [key in string]: JsonValue }
+  target: string
+  filename: string
+  line_number: number
+}
+export type LogLevel = 'TRACE' | 'DEBUG' | 'INFO' | 'WARN' | 'ERROR'
+export type PreviewImageData = { dataUrl: string }
+export type ProxyMode = 'System' | 'NoProxy' | 'Custom'
 export type RelatedListRespData = { id: string; author: string; name: string; image: string }
 export type SearchResult = { searchQuery: string; total: number; content: ComicInSearch[] }
 export type SearchResultVariant = { SearchResult: SearchResult } | { Comic: Comic }
-export type SearchSort = "Latest" | "View" | "Picture" | "Like"
-export type UpdateDownloadedComicsEvent = { event: "GetComicStart"; data: { total: number } } | { event: "GetComicProgress"; data: { current: number; total: number } } | { event: "CreateDownloadTasksStart"; data: { comicId: number; comicTitle: string; current: number; total: number } } | { event: "CreateDownloadTaskProgress"; data: { comicId: number; current: number } } | { event: "CreateDownloadTasksEnd"; data: { comicId: number } } | { event: "GetComicEnd" }
+export type SearchSort = 'Latest' | 'View' | 'Picture' | 'Like'
+export type UpdateDownloadedComicsEvent =
+  | { event: 'GetComicStart'; data: { total: number } }
+  | { event: 'GetComicProgress'; data: { current: number; total: number } }
+  | { event: 'CreateDownloadTasksStart'; data: { comicId: number; comicTitle: string; current: number; total: number } }
+  | { event: 'CreateDownloadTaskProgress'; data: { comicId: number; current: number } }
+  | { event: 'CreateDownloadTasksEnd'; data: { comicId: number } }
+  | { event: 'GetComicEnd' }
 export type WeeklyType = { id: string; title: string }
 
 /** tauri-specta globals **/
 
-import {
-	invoke as TAURI_INVOKE,
-	Channel as TAURI_CHANNEL,
-} from "@tauri-apps/api/core";
-import * as TAURI_API_EVENT from "@tauri-apps/api/event";
-import { type WebviewWindow as __WebviewWindow__ } from "@tauri-apps/api/webviewWindow";
+import { invoke as TAURI_INVOKE, Channel as TAURI_CHANNEL } from '@tauri-apps/api/core'
+import * as TAURI_API_EVENT from '@tauri-apps/api/event'
+import { type WebviewWindow as __WebviewWindow__ } from '@tauri-apps/api/webviewWindow'
 
 type __EventObj__<T> = {
-	listen: (
-		cb: TAURI_API_EVENT.EventCallback<T>,
-	) => ReturnType<typeof TAURI_API_EVENT.listen<T>>;
-	once: (
-		cb: TAURI_API_EVENT.EventCallback<T>,
-	) => ReturnType<typeof TAURI_API_EVENT.once<T>>;
-	emit: null extends T
-		? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
-		: (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>;
-};
+  listen: (cb: TAURI_API_EVENT.EventCallback<T>) => ReturnType<typeof TAURI_API_EVENT.listen<T>>
+  once: (cb: TAURI_API_EVENT.EventCallback<T>) => ReturnType<typeof TAURI_API_EVENT.once<T>>
+  emit: null extends T
+    ? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
+    : (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>
+}
 
-export type Result<T, E> =
-	| { status: "ok"; data: T }
-	| { status: "error"; error: E };
+export type Result<T, E> = { status: 'ok'; data: T } | { status: 'error'; error: E }
 
-function __makeEvents__<T extends Record<string, any>>(
-	mappings: Record<keyof T, string>,
-) {
-	return new Proxy(
-		{} as unknown as {
-			[K in keyof T]: __EventObj__<T[K]> & {
-				(handle: __WebviewWindow__): __EventObj__<T[K]>;
-			};
-		},
-		{
-			get: (_, event) => {
-				const name = mappings[event as keyof T];
+function __makeEvents__<T extends Record<string, any>>(mappings: Record<keyof T, string>) {
+  return new Proxy(
+    {} as unknown as {
+      [K in keyof T]: __EventObj__<T[K]> & {
+        (handle: __WebviewWindow__): __EventObj__<T[K]>
+      }
+    },
+    {
+      get: (_, event) => {
+        const name = mappings[event as keyof T]
 
-				return new Proxy((() => {}) as any, {
-					apply: (_, __, [window]: [__WebviewWindow__]) => ({
-						listen: (arg: any) => window.listen(name, arg),
-						once: (arg: any) => window.once(name, arg),
-						emit: (arg: any) => window.emit(name, arg),
-					}),
-					get: (_, command: keyof __EventObj__<any>) => {
-						switch (command) {
-							case "listen":
-								return (arg: any) => TAURI_API_EVENT.listen(name, arg);
-							case "once":
-								return (arg: any) => TAURI_API_EVENT.once(name, arg);
-							case "emit":
-								return (arg: any) => TAURI_API_EVENT.emit(name, arg);
-						}
-					},
-				});
-			},
-		},
-	);
+        return new Proxy((() => {}) as any, {
+          apply: (_, __, [window]: [__WebviewWindow__]) => ({
+            listen: (arg: any) => window.listen(name, arg),
+            once: (arg: any) => window.once(name, arg),
+            emit: (arg: any) => window.emit(name, arg),
+          }),
+          get: (_, command: keyof __EventObj__<any>) => {
+            switch (command) {
+              case 'listen':
+                return (arg: any) => TAURI_API_EVENT.listen(name, arg)
+              case 'once':
+                return (arg: any) => TAURI_API_EVENT.once(name, arg)
+              case 'emit':
+                return (arg: any) => TAURI_API_EVENT.emit(name, arg)
+            }
+          },
+        })
+      },
+    },
+  )
 }
