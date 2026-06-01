@@ -31,6 +31,7 @@
 - [Node.js](https://nodejs.org/)
 - [pnpm](https://pnpm.io/installation)
 - Windows 构建 Tauri 安装包时需要 WebView2 和对应构建工具链
+- Android 构建需要 Android Studio/SDK、NDK 和 Java 17，详见 [andriod/docs/build-and-sign.md](andriod/docs/build-and-sign.md)
 
 ## 本地运行
 
@@ -55,6 +56,16 @@ pnpm tauri build
 
 这些构建产物不应提交到 Git。
 
+## Android
+
+Android 专属工程模板、APK 产物和教程统一放在 [andriod/](andriod/)。
+
+```powershell
+pnpm android:build:apk
+```
+
+当前可安装 APK 位于 [andriod/releases/](andriod/releases/)。`src-tauri/gen/` 是 Tauri 本地生成目录，已被忽略，不直接提交，避免和 Windows 桌面端源码混淆。
+
 ## 项目结构
 
 ```text
@@ -78,6 +89,7 @@ src-tauri/src/types/         后端业务类型
 - 下载的漫画、封面缓存、导出的 CBZ/PDF
 - 本地日志、临时目录、测试截图
 - `node_modules`、`dist`、`src-tauri/target` 等构建产物
+- `src-tauri/gen`、Android Gradle 缓存和签名密钥
 
 应用运行时的账号信息、下载目录、本地收藏等用户数据应保存在本机应用数据目录，不应放入仓库。
 

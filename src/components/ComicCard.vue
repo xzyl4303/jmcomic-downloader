@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { openComicPreview } from '../useComicPreview.ts'
 import { useLocalFavorites } from '../useLocalFavorites.ts'
 import { findComicCategoryOption } from '../categoryOptions.ts'
+import { comicCoverCandidates } from '../comicCover.ts'
 
 const TAG_LIMIT = 5
 
@@ -20,10 +21,12 @@ const comicDetail = ref<Comic>()
 const detailTags = ref<string[]>([])
 const detailWorks = ref<string[]>([])
 const tagsExpanded = ref<boolean>(false)
+const coverCandidateIndex = ref<number>(0)
 let visibilityObserver: IntersectionObserver | undefined
 
 const props = defineProps<{
   comicId: number
+  comicImage?: string | null
   comicTitle: string
   comicAuthor: string
   comicCategory: CategoryRespData
@@ -36,6 +39,8 @@ const props = defineProps<{
 
 const isLocalFavoriteComic = computed(() => isLocalFavorite(props.comicId))
 const categoryEntry = computed(() => findComicCategoryOption(props.comicCategory.id ?? props.comicCategory.title))
+const coverCandidates = computed(() => comicCoverCandidates({ comicId: props.comicId, image: props.comicImage ?? null }))
+const coverSrc = computed(() => coverCandidates.value[coverCandidateIndex.value] ?? '')
 const normalizedProvidedTags = computed(() => normalizeTags(props.comicTags ?? []))
 const normalizedProvidedWorks = computed(() => normalizeTags(props.comicWorks ?? []))
 const hasProvidedDetails = computed(
@@ -107,6 +112,14 @@ watch(
     detailTags.value = []
     detailWorks.value = []
     tagsExpanded.value = false
+    coverCandidateIndex.value = 0
+  },
+)
+
+watch(
+  () => props.comicImage,
+  () => {
+    coverCandidateIndex.value = 0
   },
 )
 
@@ -117,6 +130,7 @@ async function pickComic() {
   }
 
   store.pickedComic = comic
+  store.pickedComicCoverUrl = coverSrc.value
   store.currentTabName = 'chapter'
 }
 
@@ -210,6 +224,12 @@ function normalizeTags(tags: string[]) {
   return [...new Set(tags.map((tag) => tag.trim()).filter((tag) => tag !== ''))]
 }
 
+function handleCoverError() {
+  if (coverCandidateIndex.value < coverCandidates.value.length - 1) {
+    coverCandidateIndex.value += 1
+  }
+}
+
 async function showComicDownloadDirInFileManager() {
   if (store.config === undefined) {
     return
@@ -226,9 +246,10 @@ async function showComicDownloadDirInFileManager() {
     <div ref="cardRef" class="comic-card-content flex">
       <img
         class="comic-card-cover object-cover mr-4 cursor-pointer transition-transform duration-200 hover:scale-106"
-        :src="`https://cdn-msp3.18comic.vip/media/albums/${comicId}_3x4.jpg`"
+        :src="coverSrc"
         alt=""
         referrerpolicy="no-referrer"
+        @error="handleCoverError"
         @click="pickComic" />
       <div class="flex flex-col w-full justify-between">
         <div class="flex flex-col">

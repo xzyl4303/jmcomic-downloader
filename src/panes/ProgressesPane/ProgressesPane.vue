@@ -91,12 +91,14 @@ async function syncPickedComic() {
   if (store.pickedComic === undefined) {
     return
   }
+  const previousCoverUrl = store.pickedComicCoverUrl
   const result = await commands.getSyncedComic(store.pickedComic)
   if (result.status === 'error') {
     console.error(result.error)
     return
   }
   store.pickedComic = result.data
+  store.pickedComicCoverUrl = previousCoverUrl
 }
 
 async function syncComicInSearch(progressData: ProgressData) {

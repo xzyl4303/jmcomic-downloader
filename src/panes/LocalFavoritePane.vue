@@ -75,6 +75,7 @@ function categorySubOf(comic: LocalFavoriteComic) {
         v-for="comic in filteredComics"
         :key="comic.id"
         :comic-id="comic.id"
+        :comic-image="comic.image"
         :comic-title="comic.name"
         :comic-author="comic.author"
         :comic-category="categoryOf(comic)"

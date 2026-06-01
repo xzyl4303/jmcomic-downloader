@@ -72,6 +72,7 @@ async function getWeekly() {
             v-for="comicInWeekly in store.getWeeklyResult.list"
             :key="comicInWeekly.id"
             :comic-id="comicInWeekly.id"
+            :comic-image="comicInWeekly.image"
             :comic-title="comicInWeekly.name"
             :comic-author="comicInWeekly.author"
             :comic-category="comicInWeekly.category"

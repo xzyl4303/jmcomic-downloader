@@ -80,7 +80,7 @@ pub fn run() {
             LogEvent,
         ]);
 
-    #[cfg(debug_assertions)]
+    #[cfg(all(debug_assertions, not(any(target_os = "android", target_os = "ios"))))]
     builder
         .export(
             specta_typescript::Typescript::default()

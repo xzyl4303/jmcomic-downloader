@@ -7,6 +7,7 @@ import { PhArrowClockwise, PhBookOpen, PhDownloadSimple, PhFolderOpen, PhImages,
 import IconButton from '../components/IconButton.vue'
 import { openComicPreview } from '../useComicPreview.ts'
 import { useLocalFavorites } from '../useLocalFavorites.ts'
+import { comicCoverCandidates } from '../comicCover.ts'
 
 const store = useStore()
 const { createLocalFavoriteFromComic, isLocalFavorite, toggleLocalFavoriteComic } = useLocalFavorites()
@@ -65,6 +66,7 @@ const dropdownOptions = [
 const checkedIds = ref<number[]>([])
 const selectedIds = ref<Set<number>>(new Set())
 const selectionAreaRef = ref<InstanceType<typeof SelectionArea>>()
+const coverCandidateIndex = ref<number>(0)
 const FIRST_CHAPTER_GALLERY_LIMIT = 15
 const firstChapterGalleryImages = ref<string[]>([])
 const firstChapterGalleryLoading = ref<boolean>(false)
@@ -105,13 +107,22 @@ const checkedCount = computed(() => checkedIds.value.length)
 const comicAuthors = computed(() => store.pickedComic?.author.join('、') || '未知')
 const comicWorks = computed(() => store.pickedComic?.works.join('、') || '暂无作品信息')
 const comicDescription = computed(() => store.pickedComic?.description || '暂无简介')
-const comicCoverUrl = computed(() => {
+const comicCoverCandidatesForPickedComic = computed(() => {
   if (store.pickedComic === undefined) {
-    return ''
+    return []
   }
 
-  return `https://cdn-msp3.18comic.vip/media/albums/${store.pickedComic.id}_3x4.jpg`
+  const pickedComicCoverUrl = store.pickedComicCoverUrl.trim()
+  const candidates = comicCoverCandidates({
+    comicId: store.pickedComic.id,
+    image: pickedComicCoverUrl === '' ? null : pickedComicCoverUrl,
+    comicDownloadDir: store.pickedComic.comicDownloadDir ?? null,
+    preferLocal: store.pickedComic.isDownloaded === true,
+  })
+
+  return candidates
 })
+const comicCoverUrl = computed(() => comicCoverCandidatesForPickedComic.value[coverCandidateIndex.value] ?? '')
 const firstChapterId = computed(() => chapterInfos.value[0]?.chapterId)
 const isPickedComicLocalFavorite = computed(() => {
   if (store.pickedComic === undefined) {
@@ -127,6 +138,7 @@ watch(
     checkedIds.value = []
     selectedIds.value.clear()
     selectionAreaRef.value?.selection?.clearSelection()
+    coverCandidateIndex.value = 0
   },
 )
 
@@ -209,12 +221,14 @@ async function refreshChapters() {
   if (store.pickedComic === undefined) {
     return
   }
+  const previousCoverUrl = store.pickedComicCoverUrl
   const result = await commands.getComic(store.pickedComic.id)
   if (result.status === 'error') {
     console.error(result.error)
     return
   }
   store.pickedComic = result.data
+  store.pickedComicCoverUrl = previousCoverUrl
   // TODO: 如果pickedComic已下载，则更新元数据
 }
 
@@ -333,6 +347,12 @@ function isDownloading(state: State) {
   return state === 'Pending' || state === 'Downloading' || state === 'Paused'
 }
 
+function handleCoverError() {
+  if (coverCandidateIndex.value < comicCoverCandidatesForPickedComic.value.length - 1) {
+    coverCandidateIndex.value += 1
+  }
+}
+
 async function mapWithConcurrency<T>(
   items: T[],
   concurrency: number,
@@ -361,7 +381,8 @@ async function mapWithConcurrency<T>(
           class="comic-summary-cover flex-shrink-0 rounded object-cover"
           :src="comicCoverUrl"
           alt=""
-          referrerpolicy="no-referrer" />
+          referrerpolicy="no-referrer"
+          @error="handleCoverError" />
 
         <div class="min-w-0 flex-1 flex flex-col gap-2">
           <div class="flex items-start gap-2">

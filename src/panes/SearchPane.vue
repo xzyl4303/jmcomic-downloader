@@ -7,6 +7,7 @@ import FloatLabelInput from '../components/FloatLabelInput.vue'
 import { PhBroom, PhFunnelSimple, PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { SelectProps } from 'naive-ui'
 import { useStore } from '../store.ts'
+import { comicCoverSrc } from '../comicCover.ts'
 
 const store = useStore()
 
@@ -131,6 +132,9 @@ async function search(keyword: string, page: number, sort: SearchSort) {
   } else if ('Comic' in searchResultVariant) {
     const comic = searchResultVariant.Comic
     store.pickedComic = comic
+    store.pickedComicCoverUrl = comicCoverSrc({
+      comicId: comic.id,
+    })
     console.log(comic)
     store.currentTabName = 'chapter'
   }
@@ -325,6 +329,7 @@ async function mapWithConcurrency<T, R>(
         v-for="comicInSearch in filteredSearchContent"
         :key="comicInSearch.id"
         :comic-id="comicInSearch.id"
+        :comic-image="comicInSearch.image"
         :comic-title="comicInSearch.name"
         :comic-author="comicInSearch.author"
         :comic-category="comicInSearch.category"

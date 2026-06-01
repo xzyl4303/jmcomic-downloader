@@ -1,0 +1,4 @@
+54be8eaffd22ffd2ee5f4a1e38ab628c6316527d07a8f3b3431807f2a3dca0d3  jmcomic-downloader_0.17.0_android-arm64.apk
+1e2e0955ef14a23a41edefb152beb4e21e96a53bd0022606988dad0479a4c624  jmcomic-downloader_0.17.0_android-armv7.apk
+b4effc96b6fdc86c11e1c2642ba6479017d2766a02c1e093cfb9a110d3caee90  jmcomic-downloader_0.17.0_android-x86.apk
+e24aae46708e6ff8bd36b0c8c9918fa54baff15ed0aab08640da8ad572910fdf  jmcomic-downloader_0.17.0_android-x86_64.apk

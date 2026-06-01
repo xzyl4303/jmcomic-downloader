@@ -50,6 +50,51 @@ pub fn get_config(app: AppHandle) -> Config {
     app.get_config().read().clone()
 }
 
+#[cfg(not(target_os = "android"))]
+fn open_path_in_file_manager(app: &AppHandle, path: &str) -> anyhow::Result<()> {
+    app.opener().reveal_item_in_dir(path)?;
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+fn open_path_in_file_manager(app: &AppHandle, path: &str) -> anyhow::Result<()> {
+    let target = android_open_target(path);
+    app.opener().open_path(target, None::<&str>)?;
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+fn android_open_target(path: &str) -> String {
+    if path.starts_with("content://") || path.starts_with("file://") {
+        return path.to_owned();
+    }
+
+    let target_path = android_open_path(path);
+    let normalized_path = target_path.to_string_lossy().replace('\\', "/");
+    format!("file://{normalized_path}")
+}
+
+#[cfg(target_os = "android")]
+fn android_open_path(path: &str) -> PathBuf {
+    let path_buf = PathBuf::from(path);
+
+    if path_buf.is_dir() {
+        return path_buf;
+    }
+
+    if path_buf.is_file() {
+        if let Some(parent) = path_buf.parent() {
+            return parent.to_path_buf();
+        }
+    }
+
+    if let Some(parent) = path_buf.parent().filter(|parent| parent.exists()) {
+        return parent.to_path_buf();
+    }
+
+    path_buf
+}
+
 #[tauri::command(async)]
 #[specta::specta]
 #[allow(clippy::needless_pass_by_value)]
@@ -1017,8 +1062,7 @@ pub async fn update_downloaded_comics(app: AppHandle) -> CommandResult<()> {
 #[tauri::command(async)]
 #[specta::specta]
 pub fn show_path_in_file_manager(app: AppHandle, path: &str) -> CommandResult<()> {
-    app.opener()
-        .reveal_item_in_dir(path)
+    open_path_in_file_manager(&app, path)
         .context(format!("在文件管理器中打开`{path}`失败"))
         .map_err(|err| CommandError::from("在文件管理器中打开失败", err))?;
     Ok(())

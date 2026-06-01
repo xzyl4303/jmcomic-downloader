@@ -27,7 +27,7 @@ specta = { version = "2.0.0-rc", features = ["serde_json"] }
 tauri-specta = { version = "2.0.0-rc", features = ["derive", "typescript"] }
 specta-typescript = { version = "0.0.7" }
 
-reqwest = { version = "0.12.15", features = ["json", "cookies"] }
+reqwest = { version = "0.12.15", default-features = false, features = ["json", "cookies", "rustls-tls"] }
 reqwest-retry = { version = "0.6.1" }
 reqwest-middleware = { version = "0.3.3 " }
 

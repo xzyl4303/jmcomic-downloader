@@ -18,7 +18,7 @@ use reqwest_retry::{Jitter, RetryTransientMiddleware};
 use serde_json::json;
 use tauri::AppHandle;
 
-use crate::download_manager::IMAGE_DOMAIN;
+use crate::download_manager::{image_url_candidates, IMAGE_DOMAIN};
 use crate::extensions::{AnyhowErrorToStringChain, AppHandleExt};
 use crate::responses::{
     GetChapterRespData, GetComicRespData, GetFavoriteRespData, GetUserProfileRespData,
@@ -628,6 +628,33 @@ impl JmClient {
     }
 
     pub async fn get_img_data_and_format(&self, url: &str) -> anyhow::Result<(Bytes, ImageFormat)> {
+        let mut errors = Vec::new();
+
+        for candidate_url in image_url_candidates(url) {
+            match self.get_img_data_and_format_from_url(&candidate_url).await {
+                Ok(data) => return Ok(data),
+                Err(err) => {
+                    errors.push(err.to_string_chain());
+                    tracing::warn!(
+                        url,
+                        candidate_url,
+                        error = errors.last().map_or("", String::as_str),
+                        "图片下载候选地址失败，尝试下一个地址"
+                    );
+                }
+            }
+        }
+
+        Err(anyhow!(
+            "下载图片`{url}`失败，所有候选地址均不可用: {}",
+            errors.join(" | ")
+        ))
+    }
+
+    async fn get_img_data_and_format_from_url(
+        &self,
+        url: &str,
+    ) -> anyhow::Result<(Bytes, ImageFormat)> {
         let request = self
             .img_client
             .read()

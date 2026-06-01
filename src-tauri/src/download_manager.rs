@@ -26,7 +26,30 @@ use crate::types::{ChapterInfo, Comic, DownloadFormat};
 use crate::utils::filename_filter;
 use crate::{utils, DownloadSpeedEvent};
 
-pub const IMAGE_DOMAIN: &str = "cdn-msp2.jmapiproxy2.cc";
+pub const IMAGE_DOMAIN: &str = IMAGE_DOMAINS[0];
+pub const IMAGE_DOMAINS: &[&str] = &[
+    "cdn-msp2.jmapiproxy2.cc",
+    "cdn-msp3.18comic.vip",
+    "cdn-msp.18comic.vip",
+];
+
+pub(crate) fn image_url_candidates(url: &str) -> Vec<String> {
+    let mut candidates = vec![url.to_owned()];
+
+    for domain in IMAGE_DOMAINS {
+        if url.contains(domain) {
+            for fallback_domain in IMAGE_DOMAINS {
+                candidates.push(url.replace(domain, fallback_domain));
+            }
+            break;
+        }
+    }
+
+    candidates.sort();
+    candidates.dedup();
+    candidates.sort_by_key(|candidate| usize::from(candidate != url));
+    candidates
+}
 
 /// 用于管理下载任务
 ///

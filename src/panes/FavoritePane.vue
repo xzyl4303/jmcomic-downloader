@@ -109,6 +109,7 @@ async function syncFavoriteFolder() {
         v-for="comicInFavorite in store.getFavoriteResult?.list"
         :key="comicInFavorite.id"
         :comic-id="comicInFavorite.id"
+        :comic-image="comicInFavorite.image"
         :comic-title="comicInFavorite.name"
         :comic-author="comicInFavorite.author"
         :comic-category="comicInFavorite.category"

@@ -155,6 +155,7 @@ async function loadCategory(page: number) {
           v-for="comic in result.content"
           :key="comic.id"
           :comic-id="comic.id"
+          :comic-image="comic.image"
           :comic-title="comic.name"
           :comic-author="comic.author"
           :comic-category="comic.category"

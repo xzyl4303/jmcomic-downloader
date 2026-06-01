@@ -16,6 +16,7 @@ export const useStore = defineStore('store', () => {
   const config = ref<Config>()
   const userProfile = ref<GetUserProfileRespData>()
   const pickedComic = ref<Comic>()
+  const pickedComicCoverUrl = ref<string>('')
   const currentTabName = ref<CurrentTabName>('home')
   const progresses = ref<Map<number, ProgressData>>(new Map())
   const getFavoriteResult = ref<GetFavoriteResult>()
@@ -31,6 +32,7 @@ export const useStore = defineStore('store', () => {
     config,
     userProfile,
     pickedComic,
+    pickedComicCoverUrl,
     currentTabName,
     progresses,
     getFavoriteResult,

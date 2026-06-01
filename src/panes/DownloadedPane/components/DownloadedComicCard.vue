@@ -6,12 +6,14 @@ import IconButton from '../../../components/IconButton.vue'
 import { openComicPreview } from '../../../useComicPreview.ts'
 import { computed, ref, watch } from 'vue'
 import { useLocalFavorites } from '../../../useLocalFavorites.ts'
+import { comicCoverCandidates, comicCoverSrc } from '../../../comicCover.ts'
 
 const TAG_LIMIT = 6
 
 const store = useStore()
 const { createLocalFavoriteFromComic, isLocalFavorite, toggleLocalFavoriteComic } = useLocalFavorites()
 const tagsExpanded = ref<boolean>(false)
+const coverCandidateIndex = ref<number>(0)
 
 const props = defineProps<{
   comic: Comic
@@ -21,6 +23,15 @@ const props = defineProps<{
 }>()
 
 const isLocalFavoriteComic = computed(() => isLocalFavorite(props.comic.id))
+const fallbackCoverSrc = computed(() => comicCoverSrc({ comicId: props.comic.id }))
+const coverCandidates = computed(() =>
+  comicCoverCandidates({
+    comicId: props.comic.id,
+    comicDownloadDir: props.comic.comicDownloadDir ?? null,
+    preferLocal: true,
+  }),
+)
+const coverSrc = computed(() => coverCandidates.value[coverCandidateIndex.value] ?? '')
 const normalizedTags = computed(() => normalizeTags(props.comic.tags))
 const normalizedWorks = computed(() => normalizeTags(props.comic.works))
 const worksText = computed(() => normalizedWorks.value.join('、'))
@@ -43,11 +54,13 @@ watch(
   () => props.comic.id,
   () => {
     tagsExpanded.value = false
+    coverCandidateIndex.value = 0
   },
 )
 
 function pickComic() {
   store.pickedComic = props.comic
+  store.pickedComicCoverUrl = fallbackCoverSrc.value
   store.currentTabName = 'chapter'
 }
 
@@ -79,6 +92,12 @@ function expandTags() {
 
 function normalizeTags(tags: string[]) {
   return [...new Set(tags.map((tag) => tag.trim()).filter((tag) => tag !== ''))]
+}
+
+function handleCoverError() {
+  if (coverCandidateIndex.value < coverCandidates.value.length - 1) {
+    coverCandidateIndex.value += 1
+  }
 }
 
 async function exportCbz() {
@@ -129,10 +148,11 @@ async function showComicDownloadDirInFileManager() {
       @click="handleCheckboxClick(comic)" />
     <img
       class="downloaded-card-cover object-cover mr-4"
-      :src="`https://cdn-msp3.18comic.vip/media/albums/${comic.id}_3x4.jpg`"
+      :src="coverSrc"
       alt=""
       :draggable="false"
-      referrerpolicy="no-referrer" />
+      referrerpolicy="no-referrer"
+      @error="handleCoverError" />
     <div class="flex flex-col w-full">
       <span
         class="font-bold text-lg line-clamp-2 cursor-pointer transition-colors duration-200 hover:text-blue-5"

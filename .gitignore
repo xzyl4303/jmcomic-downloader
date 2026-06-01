@@ -28,6 +28,7 @@ downloads/
 漫画下载/
 export/
 exports/
+src-tauri/gen/
 *.cbz
 *.pdf
 *.zip
@@ -35,6 +36,16 @@ exports/
 *.rar
 *.exe
 *.msi
+*.aab
+*.apk
+!andriod/releases/*.apk
+!andriod/releases/SHA256SUMS.txt
+
+# Android local build outputs
+andriod/source/.gradle/
+andriod/source/**/.gradle/
+andriod/source/**/build/
+andriod/source/app/src/main/jniLibs/
 
 # Local test/browser artifacts
 .playwright-cli/

@@ -40,18 +40,19 @@ impl Config {
         let app_data_dir = app.path().app_data_dir()?;
         let config_path = app_data_dir.join("config.json");
 
-        let config = if config_path.exists() {
+        let mut config = if config_path.exists() {
             let config_string = std::fs::read_to_string(config_path)?;
             match serde_json::from_str(&config_string) {
                 // 如果能够直接解析为Config，则直接返回
                 Ok(config) => config,
                 // 否则，将默认配置与文件中已有的配置合并
                 // 以免新版本添加了新的配置项，用户升级到新版本后，所有配置项都被重置
-                Err(_) => Config::merge_config(&config_string, &app_data_dir),
+                Err(_) => Config::merge_config(&config_string, app, &app_data_dir),
             }
         } else {
-            Config::default(&app_data_dir)
+            Config::default(app, &app_data_dir)
         };
+        config.normalize_platform_paths(app, &app_data_dir);
         config.save(app)?;
         Ok(config)
     }
@@ -75,34 +76,35 @@ impl Config {
         }
     }
 
-    fn merge_config(config_string: &str, app_data_dir: &Path) -> Config {
+    fn merge_config(config_string: &str, app: &AppHandle, app_data_dir: &Path) -> Config {
         let Ok(mut json_value) = serde_json::from_str::<serde_json::Value>(config_string) else {
-            return Config::default(app_data_dir);
+            return Config::default(app, app_data_dir);
         };
         let serde_json::Value::Object(ref mut map) = json_value else {
-            return Config::default(app_data_dir);
+            return Config::default(app, app_data_dir);
         };
-        let Ok(default_config_value) = serde_json::to_value(Config::default(app_data_dir)) else {
-            return Config::default(app_data_dir);
+        let Ok(default_config_value) = serde_json::to_value(Config::default(app, app_data_dir))
+        else {
+            return Config::default(app, app_data_dir);
         };
         let serde_json::Value::Object(default_map) = default_config_value else {
-            return Config::default(app_data_dir);
+            return Config::default(app, app_data_dir);
         };
         for (key, value) in default_map {
             map.entry(key).or_insert(value);
         }
         let Ok(config) = serde_json::from_value(json_value) else {
-            return Config::default(app_data_dir);
+            return Config::default(app, app_data_dir);
         };
         config
     }
 
-    fn default(app_data_dir: &Path) -> Config {
+    fn default(app: &AppHandle, app_data_dir: &Path) -> Config {
         Config {
             username: String::new(),
             password: String::new(),
             download_dir: app_data_dir.join("漫画下载"),
-            export_dir: app_data_dir.join("漫画导出"),
+            export_dir: Self::default_export_dir(app, app_data_dir),
             download_format: DownloadFormat::default(),
             dir_fmt: "{comic_title}/{chapter_title}".to_string(),
             proxy_mode: ProxyMode::default(),
@@ -120,6 +122,31 @@ impl Config {
             should_download_cover: true,
         }
     }
+
+    fn default_export_dir(app: &AppHandle, app_data_dir: &Path) -> PathBuf {
+        #[cfg(target_os = "android")]
+        {
+            if let Ok(download_dir) = app.path().download_dir() {
+                return download_dir.join("漫画导出");
+            }
+        }
+
+        #[cfg(not(target_os = "android"))]
+        let _ = app;
+
+        app_data_dir.join("漫画导出")
+    }
+
+    #[cfg(target_os = "android")]
+    fn normalize_platform_paths(&mut self, app: &AppHandle, app_data_dir: &Path) {
+        let legacy_export_dir = app_data_dir.join("漫画导出");
+        if self.export_dir == legacy_export_dir {
+            self.export_dir = Self::default_export_dir(app, app_data_dir);
+        }
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn normalize_platform_paths(&mut self, _app: &AppHandle, _app_data_dir: &Path) {}
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize, Type)]

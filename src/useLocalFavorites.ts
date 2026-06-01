@@ -1,9 +1,11 @@
 import { computed } from 'vue'
 import { Comic, commands, LocalFavoriteComic } from './bindings.ts'
 import { useStore } from './store.ts'
+import { comicCoverSrc } from './comicCover.ts'
 
 type LocalFavoriteCardSource = {
   comicId: number
+  comicImage?: string | null
   comicTitle: string
   comicAuthor: string
   comicCategory?: { title?: string | null }
@@ -13,7 +15,7 @@ type LocalFavoriteCardSource = {
 }
 
 function coverUrl(comicId: number) {
-  return `https://cdn-msp3.18comic.vip/media/albums/${comicId}_3x4.jpg`
+  return comicCoverSrc({ comicId })
 }
 
 export function createLocalFavoriteFromComic(comic: Comic): LocalFavoriteComic {
@@ -39,7 +41,7 @@ export function createLocalFavoriteFromCard(source: LocalFavoriteCardSource): Lo
     categoryTitle: source.comicCategory?.title ?? '',
     categorySubTitle: source.comicCategorySub?.title ?? '',
     description: null,
-    image: coverUrl(source.comicId),
+    image: comicCoverSrc({ comicId: source.comicId, image: source.comicImage ?? null }),
     isDownloaded: source.comicDownloaded,
     comicDownloadDir: source.comicDownloadDir || null,
     addedAt: Date.now(),
