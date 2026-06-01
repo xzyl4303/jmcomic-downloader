@@ -16,10 +16,10 @@ andriod/
 
 `andriod/releases/` 中包含 4 个按 CPU 架构拆分的 APK：
 
-- `jmcomic-downloader_0.17.0_android-arm64.apk`：现代 Android 手机优先使用。
-- `jmcomic-downloader_0.17.0_android-armv7.apk`：旧款 32 位 ARM 设备。
-- `jmcomic-downloader_0.17.0_android-x86.apk`：x86 模拟器。
-- `jmcomic-downloader_0.17.0_android-x86_64.apk`：x86_64 模拟器。
+- `jmcomic-downloader_0.17.1_android-arm64.apk`：现代 Android 手机优先使用。
+- `jmcomic-downloader_0.17.1_android-armv7.apk`：旧款 32 位 ARM 设备。
+- `jmcomic-downloader_0.17.1_android-x86.apk`：x86 模拟器。
+- `jmcomic-downloader_0.17.1_android-x86_64.apk`：x86_64 模拟器。
 
 这些 APK 由 Tauri Android release 构建生成，并使用 Android debug 证书签名，适合个人安装和测试；正式分发前请按 `docs/build-and-sign.md` 使用自己的 release keystore 重新签名。
 

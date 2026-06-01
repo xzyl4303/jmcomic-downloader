@@ -43,13 +43,13 @@ andriod/releases/
 优先安装 `arm64` 包：
 
 ```powershell
-adb install -r andriod/releases/jmcomic-downloader_0.17.0_android-arm64.apk
+adb install -r andriod/releases/jmcomic-downloader_0.17.1_android-arm64.apk
 ```
 
 如果是模拟器：
 
 ```powershell
-adb install -r andriod/releases/jmcomic-downloader_0.17.0_android-x86_64.apk
+adb install -r andriod/releases/jmcomic-downloader_0.17.1_android-x86_64.apk
 ```
 
 如果不确定设备架构：
@@ -88,14 +88,14 @@ $apksigner = "$env:ANDROID_HOME\build-tools\35.0.1\apksigner.bat"
 & $apksigner sign `
   --ks jmcomic-release.jks `
   --ks-key-alias jmcomic `
-  --out jmcomic-downloader_0.17.0_android-arm64-signed.apk `
-  andriod/releases/jmcomic-downloader_0.17.0_android-arm64.apk
+  --out jmcomic-downloader_0.17.1_android-arm64-signed.apk `
+  andriod/releases/jmcomic-downloader_0.17.1_android-arm64.apk
 ```
 
 验证签名：
 
 ```powershell
-& $apksigner verify --print-certs jmcomic-downloader_0.17.0_android-arm64-signed.apk
+& $apksigner verify --print-certs jmcomic-downloader_0.17.1_android-arm64-signed.apk
 ```
 
 ## 同步 Android 工程模板
